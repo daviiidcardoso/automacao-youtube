@@ -1,0 +1,877 @@
+{
+  "name": "Automação de Histórias Emocionantes - YouTube",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 4
+            }
+          ]
+        }
+      },
+      "id": "schedule-trigger",
+      "name": "Executar a cada 4 horas",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1,
+      "position": [
+        250,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "config_tema",
+              "name": "tema",
+              "value": "histórias de superação e transformação pessoal",
+              "type": "string"
+            },
+            {
+              "id": "config_idioma",
+              "name": "idioma",
+              "value": "português brasileiro",
+              "type": "string"
+            },
+            {
+              "id": "config_pais",
+              "name": "pais",
+              "value": "Brasil",
+              "type": "string"
+            },
+            {
+              "id": "config_palavras",
+              "name": "quantidade_palavras",
+              "value": 800,
+              "type": "number"
+            },
+            {
+              "id": "config_tom",
+              "name": "tom_emocional",
+              "value": "inspirador, emocional, empático",
+              "type": "string"
+            },
+            {
+              "id": "config_output_dir",
+              "name": "output_directory",
+              "value": "/home/user/automacao-youtube/output",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "set-config",
+      "name": "Configurações Flexíveis",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3,
+      "position": [
+        470,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "model": "gpt-4o",
+        "options": {
+          "temperature": 0.9,
+          "maxTokens": 2500
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=Você é um especialista em criar histórias emocionantes de vida real que provocam fortes emoções e estimulam os hormônios serotonina, dopamina, endorfina e ocitocina.\n\nCRIE UMA HISTÓRIA EMOCIONAL com as seguintes características:\n\n**CONFIGURAÇÕES:**\n- Tema: {{ $('Configurações Flexíveis').item.json.tema }}\n- Idioma: {{ $('Configurações Flexíveis').item.json.idioma }}\n- País: {{ $('Configurações Flexíveis').item.json.pais }}\n- Quantidade de palavras: {{ $('Configurações Flexíveis').item.json.quantidade_palavras }}\n- Tom emocional: {{ $('Configurações Flexíveis').item.json.tom_emocional }}\n\n**ESTRATÉGIAS PARA ESTIMULAR HORMÔNIOS:**\n\n1. SEROTONINA (bem-estar, felicidade):\n   - Momentos de gratidão e reconhecimento\n   - Conquistas pessoais\n   - Sensação de pertencimento\n\n2. DOPAMINA (motivação, recompensa):\n   - Pequenas vitórias progressivas\n   - Suspense e antecipação\n   - Surpresas positivas\n   - Resolução de problemas\n\n3. ENDORFINA (alívio, euforia):\n   - Superação de dor/sofrimento\n   - Momentos de alívio intenso\n   - Risadas e humor\n   - Vitória após luta intensa\n\n4. OCITOCINA (conexão, amor, empatia):\n   - Momentos de conexão humana profunda\n   - Atos de bondade e generosidade\n   - Relações familiares/amizade\n   - Vulnerabilidade compartilhada\n\n**ESTRUTURA DA HISTÓRIA:**\n- Início impactante que capture atenção\n- Desenvolvimento com conflito emocional crescente\n- Clímax emocional intenso\n- Resolução inspiradora e transformadora\n\n**IMPORTANTE:**\n- Texto LIMPO sem marcações de roteiro\n- SEM [narrador], SEM [música], SEM indicações técnicas\n- Pronto para ser lido diretamente para TTS\n- Parágrafos curtos para melhor fluidez\n- Use pontuação estratégica para pausas naturais\n\nRETORNE APENAS O TEXTO DA HISTÓRIA, nada mais."
+            }
+          ]
+        }
+      },
+      "id": "generate-story",
+      "name": "Gerar História Emocional",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1,
+      "position": [
+        690,
+        300
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "openai_credentials",
+          "name": "OpenAI API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "gpt-4o",
+        "options": {
+          "temperature": 0.95,
+          "maxTokens": 500
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=Crie 3 TÍTULOS VIRAIS para YouTube sobre a seguinte história:\n\n{{ $('Gerar História Emocional').item.json.output }}\n\n**REQUISITOS:**\n- Entre 90 e 95 caracteres (EXATO)\n- Alta taxa de cliques (CTR)\n- 3 estratégias diferentes:\n\nTÍTULO 1 - Estratégia de CURIOSIDADE/MISTÉRIO:\n- Use lacunas de curiosidade\n- Promessa implícita de revelação\n- Exemplo: \"O que aconteceu depois mudou tudo para sempre...\"\n\nTÍTULO 2 - Estratégia EMOCIONAL/IMPACTO:\n- Forte apelo emocional\n- Palavras de impacto\n- Exemplo: \"Ela chorou quando descobriu a verdade sobre...\"\n\nTÍTULO 3 - Estratégia de TRANSFORMAÇÃO:\n- Foco em antes/depois\n- Promessa de superação\n- Exemplo: \"De mendigo a milionário: a história que ninguém acreditou\"\n\n**RETORNE NO FORMATO JSON:**\n```json\n{\n  \"titulo_a\": \"título aqui (90-95 chars)\",\n  \"titulo_b\": \"título aqui (90-95 chars)\",\n  \"titulo_c\": \"título aqui (90-95 chars)\",\n  \"caracteres_a\": 93,\n  \"caracteres_b\": 91,\n  \"caracteres_c\": 95\n}\n```"
+            }
+          ]
+        }
+      },
+      "id": "generate-titles",
+      "name": "Gerar 3 Títulos Virais (A/B/C)",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1,
+      "position": [
+        910,
+        300
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "openai_credentials",
+          "name": "OpenAI API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "gpt-4o",
+        "options": {
+          "temperature": 0.9,
+          "maxTokens": 600
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=Crie 3 PROMPTS para geração de THUMBNAILS FOTOGRÁFICAS para a seguinte história:\n\n{{ $('Gerar História Emocional').item.json.output }}\n\n**REQUISITOS PARA THUMBNAILS DE ALTO CTR:**\n\n1. FOTOGRAFIA BRUTA (não arte digital)\n2. Emoção facial INTENSA e visível\n3. Contraste alto e cores saturadas\n4. Iluminação dramática\n5. Close-up ou plano médio\n6. Expressão que capture o momento emocional da história\n\n**ESTRATÉGIAS DIFERENTES:**\n\nPROMPT 1 - Foco em EXPRESSÃO EMOCIONAL:\n- Close extremo no rosto\n- Lágrimas, sorriso, surpresa, choque\n- Iluminação lateral dramática\n\nPROMPT 2 - Foco em MOMENTO DECISIVO:\n- Captura do momento de transformação\n- Gesto ou ação significativa\n- Composição dinâmica\n\nPROMPT 3 - Foco em CONTRASTE EMOCIONAL:\n- Antes/depois visual\n- Justaposição de elementos\n- Simbolismo visual forte\n\n**FORMATO DOS PROMPTS:**\nCada prompt deve ser detalhado, descritivo e otimizado para Pollinations.AI\nIncluir: descrição da cena, emoção, iluminação, ângulo, estilo fotográfico\n\n**RETORNE NO FORMATO JSON:**\n```json\n{\n  \"thumbnail_prompt_1\": \"prompt detalhado aqui\",\n  \"thumbnail_prompt_2\": \"prompt detalhado aqui\",\n  \"thumbnail_prompt_3\": \"prompt detalhado aqui\",\n  \"estrategia_1\": \"Expressão Emocional\",\n  \"estrategia_2\": \"Momento Decisivo\",\n  \"estrategia_3\": \"Contraste Emocional\"\n}\n```"
+            }
+          ]
+        }
+      },
+      "id": "generate-thumbnail-prompts",
+      "name": "Gerar 3 Prompts de Thumbnail",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1,
+      "position": [
+        1130,
+        300
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "openai_credentials",
+          "name": "OpenAI API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "gpt-4o",
+        "options": {
+          "temperature": 0.8,
+          "maxTokens": 800
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=Crie DESCRIÇÃO OTIMIZADA PARA SEO e TAGS para o YouTube sobre a seguinte história:\n\n{{ $('Gerar História Emocional').item.json.output }}\n\nTítulos: {{ $('Gerar 3 Títulos Virais (A/B/C)').item.json.output }}\n\n**DESCRIÇÃO (SEO OTIMIZADA):**\n\nRequisitos:\n- 3-4 parágrafos\n- Primeira frase: gancho emocional forte\n- Incluir naturalmente palavras-chave do nicho\n- Call-to-action para inscrição\n- Tom próximo e envolvente\n- Mencionar os temas emocionais da história\n\nNicho: Histórias de vida reais emocionantes\nPalavras-chave naturais: história real, história emocionante, história de vida, superação, transformação, inspiração, motivação\n\n**3 HASHTAGS DE ALTO VOLUME:**\n\nRequisitos:\n- Relevantes para o nicho de histórias emocionantes\n- Alto volume de busca\n- Em português brasileiro\n- Exemplos: #HistoriaReal #Superacao #HistoriaDeVida\n\n**TAGS (máximo 500 caracteres):**\n\nRequisitos:\n- Separadas por vírgula\n- Alto volume de busca\n- Relevantes para o nicho\n- Variação de termos: curtos, médios, long-tail\n- NÃO ultrapassar 500 caracteres (contando vírgulas e espaços)\n\n**RETORNE NO FORMATO JSON:**\n```json\n{\n  \"descricao\": \"descrição completa aqui\",\n  \"hashtags\": [\"#Hashtag1\", \"#Hashtag2\", \"#Hashtag3\"],\n  \"tags\": \"tag1, tag2, tag3, tag4, tag5, etc\",\n  \"tags_caracteres\": 487\n}\n```"
+            }
+          ]
+        }
+      },
+      "id": "generate-seo",
+      "name": "Gerar Descrição SEO + Hashtags + Tags",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1,
+      "position": [
+        1350,
+        300
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "openai_credentials",
+          "name": "OpenAI API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "timestamp",
+              "name": "timestamp",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            },
+            {
+              "id": "video_id",
+              "name": "video_id",
+              "value": "={{ $now.toFormat('yyyyMMdd_HHmmss') }}",
+              "type": "string"
+            },
+            {
+              "id": "historia_texto",
+              "name": "historia",
+              "value": "={{ $('Gerar História Emocional').item.json.output }}",
+              "type": "string"
+            },
+            {
+              "id": "titulos_json",
+              "name": "titulos",
+              "value": "={{ $('Gerar 3 Títulos Virais (A/B/C)').item.json.output }}",
+              "type": "string"
+            },
+            {
+              "id": "thumbnails_json",
+              "name": "thumbnail_prompts",
+              "value": "={{ $('Gerar 3 Prompts de Thumbnail').item.json.output }}",
+              "type": "string"
+            },
+            {
+              "id": "seo_json",
+              "name": "seo_data",
+              "value": "={{ $('Gerar Descrição SEO + Hashtags + Tags').item.json.output }}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "id": "consolidate-data",
+      "name": "Consolidar Dados",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3,
+      "position": [
+        1570,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Histórias",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "timestamp": "={{ $json.timestamp }}",
+            "video_id": "={{ $json.video_id }}",
+            "tema": "={{ $('Configurações Flexíveis').item.json.tema }}",
+            "idioma": "={{ $('Configurações Flexíveis').item.json.idioma }}",
+            "pais": "={{ $('Configurações Flexíveis').item.json.pais }}",
+            "historia": "={{ $json.historia }}",
+            "titulo_a": "={{ JSON.parse($json.titulos).titulo_a }}",
+            "titulo_b": "={{ JSON.parse($json.titulos).titulo_b }}",
+            "titulo_c": "={{ JSON.parse($json.titulos).titulo_c }}",
+            "thumbnail_prompt_1": "={{ JSON.parse($json.thumbnail_prompts).thumbnail_prompt_1 }}",
+            "thumbnail_prompt_2": "={{ JSON.parse($json.thumbnail_prompts).thumbnail_prompt_2 }}",
+            "thumbnail_prompt_3": "={{ JSON.parse($json.thumbnail_prompts).thumbnail_prompt_3 }}",
+            "descricao": "={{ JSON.parse($json.seo_data).descricao }}",
+            "hashtags": "={{ JSON.parse($json.seo_data).hashtags.join(' ') }}",
+            "tags": "={{ JSON.parse($json.seo_data).tags }}",
+            "status": "gerado",
+            "audio_path": "",
+            "video_path": "",
+            "thumbnail_path": ""
+          }
+        },
+        "options": {}
+      },
+      "id": "save-to-sheets",
+      "name": "Salvar no Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [
+        1790,
+        300
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "google_sheets_credentials",
+          "name": "Google Sheets OAuth2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "=https://generativelanguage.googleapis.com/v1beta/text:generateContent?key={{ $env.GEMINI_API_KEY }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "text",
+              "value": "={{ $('Consolidar Dados').item.json.historia }}"
+            },
+            {
+              "name": "voice",
+              "value": "pt-BR-Standard-A"
+            },
+            {
+              "name": "audioEncoding",
+              "value": "MP3"
+            },
+            {
+              "name": "speakingRate",
+              "value": "1.0"
+            },
+            {
+              "name": "pitch",
+              "value": "0"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "generate-audio-tts",
+      "name": "Gerar Áudio com Gemini TTS",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [
+        1790,
+        500
+      ],
+      "notes": "Gera áudio MP3 usando Google Gemini TTS"
+    },
+    {
+      "parameters": {
+        "path": "={{ $('Configurações Flexíveis').item.json.output_directory }}/audio_{{ $('Consolidar Dados').item.json.video_id }}.mp3",
+        "binaryData": "={{ $json.audioContent }}",
+        "options": {}
+      },
+      "id": "save-audio-file",
+      "name": "Salvar Arquivo de Áudio",
+      "type": "n8n-nodes-base.writeFile",
+      "typeVersion": 1,
+      "position": [
+        2010,
+        500
+      ]
+    },
+    {
+      "parameters": {
+        "url": "=https://api.groq.com/openai/v1/audio/transcriptions",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.GROQ_API_KEY }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "file",
+              "value": "={{ $('Salvar Arquivo de Áudio').item.binary }}"
+            },
+            {
+              "name": "model",
+              "value": "whisper-large-v3"
+            },
+            {
+              "name": "response_format",
+              "value": "srt"
+            },
+            {
+              "name": "language",
+              "value": "pt"
+            }
+          ]
+        }
+      },
+      "id": "generate-subtitles",
+      "name": "Gerar Legendas SRT com Groq",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [
+        2230,
+        500
+      ],
+      "notes": "Gera legendas SRT usando Groq Whisper API"
+    },
+    {
+      "parameters": {
+        "path": "={{ $('Configurações Flexíveis').item.json.output_directory }}/subtitles_{{ $('Consolidar Dados').item.json.video_id }}.srt",
+        "data": "={{ $json.text }}",
+        "options": {}
+      },
+      "id": "save-subtitles",
+      "name": "Salvar Legendas SRT",
+      "type": "n8n-nodes-base.writeFile",
+      "typeVersion": 1,
+      "position": [
+        2450,
+        500
+      ]
+    },
+    {
+      "parameters": {
+        "functionCode": "// Gera 8-10 prompts de imagens para ilustrar a história\nconst historia = $('Consolidar Dados').item.json.historia;\nconst videoId = $('Consolidar Dados').item.json.video_id;\nconst outputDir = $('Configurações Flexíveis').item.json.output_directory;\n\n// Divide a história em 8-10 cenas\nconst palavrasPorCena = 100;\nconst palavras = historia.split(' ');\nconst numCenas = Math.min(10, Math.max(8, Math.ceil(palavras.length / palavrasPorCena)));\n\nconst cenas = [];\nfor (let i = 0; i < numCenas; i++) {\n  const inicio = Math.floor((i * palavras.length) / numCenas);\n  const fim = Math.floor(((i + 1) * palavras.length) / numCenas);\n  cenas.push(palavras.slice(inicio, fim).join(' '));\n}\n\nconst imagePrompts = cenas.map((cena, index) => {\n  return {\n    scene_number: index + 1,\n    scene_text: cena.substring(0, 200),\n    image_prompt: `Cinematic photograph, emotional scene, ${cena.substring(0, 150)}, dramatic lighting, professional photography, 4K, realistic, emotional atmosphere, movie still`,\n    output_path: `${outputDir}/scene_${videoId}_${String(index + 1).padStart(2, '0')}.jpg`\n  };\n});\n\nreturn imagePrompts.map(p => ({ json: p }));"
+        }
+      },
+      "id": "split-story-scenes",
+      "name": "Dividir História em Cenas",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1790,
+        700
+      ]
+    },
+    {
+      "parameters": {
+        "url": "=https://image.pollinations.ai/prompt/{{ encodeURIComponent($json.image_prompt) }}?width=1920&height=1080&model=flux&nologo=true&enhance=true",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "id": "generate-scene-images",
+      "name": "Gerar Imagens com Pollinations.AI",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [
+        2010,
+        700
+      ],
+      "notes": "Gera imagens para cada cena da história"
+    },
+    {
+      "parameters": {
+        "path": "={{ $json.output_path }}",
+        "binaryData": "={{ $binary.data }}",
+        "options": {}
+      },
+      "id": "save-scene-images",
+      "name": "Salvar Imagens das Cenas",
+      "type": "n8n-nodes-base.writeFile",
+      "typeVersion": 1,
+      "position": [
+        2230,
+        700
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "thumb_prompt_1",
+              "name": "thumbnail_1_prompt",
+              "value": "={{ JSON.parse($('Consolidar Dados').item.json.thumbnail_prompts).thumbnail_prompt_1 }}",
+              "type": "string"
+            },
+            {
+              "id": "thumb_prompt_2",
+              "name": "thumbnail_2_prompt",
+              "value": "={{ JSON.parse($('Consolidar Dados').item.json.thumbnail_prompts).thumbnail_prompt_2 }}",
+              "type": "string"
+            },
+            {
+              "id": "thumb_prompt_3",
+              "name": "thumbnail_3_prompt",
+              "value": "={{ JSON.parse($('Consolidar Dados').item.json.thumbnail_prompts).thumbnail_prompt_3 }}",
+              "type": "string"
+            },
+            {
+              "id": "video_id_thumb",
+              "name": "video_id",
+              "value": "={{ $('Consolidar Dados').item.json.video_id }}",
+              "type": "string"
+            },
+            {
+              "id": "output_dir_thumb",
+              "name": "output_dir",
+              "value": "={{ $('Configurações Flexíveis').item.json.output_directory }}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "id": "prepare-thumbnails",
+      "name": "Preparar Thumbnails",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3,
+      "position": [
+        1790,
+        900
+      ]
+    },
+    {
+      "parameters": {
+        "functionCode": "const items = [];\n\nfor (let i = 1; i <= 3; i++) {\n  items.push({\n    json: {\n      thumbnail_number: i,\n      prompt: $input.item.json[`thumbnail_${i}_prompt`],\n      video_id: $input.item.json.video_id,\n      output_path: `${$input.item.json.output_dir}/thumbnail_${$input.item.json.video_id}_${i}.jpg`\n    }\n  });\n}\n\nreturn items;"
+        }
+      },
+      "id": "loop-thumbnails",
+      "name": "Loop Thumbnails",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2010,
+        900
+      ]
+    },
+    {
+      "parameters": {
+        "url": "=https://image.pollinations.ai/prompt/{{ encodeURIComponent($json.prompt) }}?width=1280&height=720&model=flux&nologo=true&enhance=true",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "id": "generate-thumbnails",
+      "name": "Gerar Thumbnails",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [
+        2230,
+        900
+      ]
+    },
+    {
+      "parameters": {
+        "path": "={{ $json.output_path }}",
+        "binaryData": "={{ $binary.data }}",
+        "options": {}
+      },
+      "id": "save-thumbnails",
+      "name": "Salvar Thumbnails",
+      "type": "n8n-nodes-base.writeFile",
+      "typeVersion": 1,
+      "position": [
+        2450,
+        900
+      ]
+    },
+    {
+      "parameters": {
+        "functionCode": "// Aguarda todas as imagens serem geradas\nconst videoId = $('Consolidar Dados').item.json.video_id;\nconst outputDir = $('Configurações Flexíveis').item.json.output_directory;\n\nreturn [{\n  json: {\n    video_id: videoId,\n    output_dir: outputDir,\n    audio_path: `${outputDir}/audio_${videoId}.mp3`,\n    subtitles_path: `${outputDir}/subtitles_${videoId}.srt`,\n    images_pattern: `${outputDir}/scene_${videoId}_%02d.jpg`,\n    output_video: `${outputDir}/video_${videoId}.mp4`\n  }\n}];"
+        }
+      },
+      "id": "prepare-video-creation",
+      "name": "Preparar Criação de Vídeo",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2670,
+        700
+      ]
+    },
+    {
+      "parameters": {
+        "command": "=# Criar vídeo com FFmpeg usando NVENC (aceleração NVIDIA)\n\nVIDEO_ID=\"{{ $json.video_id }}\"\nOUTPUT_DIR=\"{{ $json.output_dir }}\"\nAUDIO=\"{{ $json.audio_path }}\"\nSUBTITLES=\"{{ $json.subtitles_path }}\"\nIMAGES=\"{{ $json.images_pattern }}\"\nOUTPUT=\"{{ $json.output_video }}\"\n\n# Verifica se NVENC está disponível\nif ! ffmpeg -encoders 2>/dev/null | grep -q h264_nvenc; then\n  echo \"AVISO: NVENC não disponível, usando libx264\"\n  ENCODER=\"libx264\"\n  PRESET=\"medium\"\nelse\n  echo \"Usando NVENC para aceleração por GPU\"\n  ENCODER=\"h264_nvenc\"\n  PRESET=\"p4\"\nfi\n\n# Criar vídeo com legendas\nffmpeg -y \\\n  -framerate 1/5 \\\n  -i \"$IMAGES\" \\\n  -i \"$AUDIO\" \\\n  -vf \"subtitles='$SUBTITLES':force_style='FontSize=24,PrimaryColour=&HFFFFFF&,OutlineColour=&H000000&,BorderStyle=3',scale=1920:1080,fps=30\" \\\n  -c:v \"$ENCODER\" \\\n  -preset \"$PRESET\" \\\n  -b:v 5M \\\n  -c:a aac \\\n  -b:a 192k \\\n  -shortest \\\n  -movflags +faststart \\\n  \"$OUTPUT\"\n\nif [ $? -eq 0 ]; then\n  echo \"Vídeo criado com sucesso: $OUTPUT\"\n  echo \"{\\\"success\\\": true, \\\"video_path\\\": \\\"$OUTPUT\\\", \\\"video_id\\\": \\\"$VIDEO_ID\\\"}\"\nelse\n  echo \"Erro ao criar vídeo\"\n  echo \"{\\\"success\\\": false, \\\"error\\\": \\\"FFmpeg failed\\\"}\"\n  exit 1\nfi",
+        "description": "Criar vídeo com FFmpeg NVENC"
+      },
+      "id": "create-video-ffmpeg",
+      "name": "Criar Vídeo com FFmpeg NVENC",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        2890,
+        700
+      ],
+      "notes": "Cria vídeo final usando FFmpeg com aceleração NVENC"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Histórias",
+          "mode": "name"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "column": "video_id",
+              "condition": "equal",
+              "value": "={{ $('Consolidar Dados').item.json.video_id }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "status": "processado",
+            "audio_path": "={{ $('Salvar Arquivo de Áudio').item.json.path }}",
+            "video_path": "={{ JSON.parse($json.stdout).video_path }}",
+            "thumbnail_path": "={{ $('Configurações Flexíveis').item.json.output_directory }}/thumbnail_{{ $('Consolidar Dados').item.json.video_id }}_1.jpg",
+            "data_processamento": "={{ $now.toISO() }}"
+          }
+        }
+      },
+      "id": "update-sheet-status",
+      "name": "Atualizar Status no Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [
+        3110,
+        700
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "google_sheets_credentials",
+          "name": "Google Sheets OAuth2"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Executar a cada 4 horas": {
+      "main": [
+        [
+          {
+            "node": "Configurações Flexíveis",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Configurações Flexíveis": {
+      "main": [
+        [
+          {
+            "node": "Gerar História Emocional",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gerar História Emocional": {
+      "main": [
+        [
+          {
+            "node": "Gerar 3 Títulos Virais (A/B/C)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gerar 3 Títulos Virais (A/B/C)": {
+      "main": [
+        [
+          {
+            "node": "Gerar 3 Prompts de Thumbnail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gerar 3 Prompts de Thumbnail": {
+      "main": [
+        [
+          {
+            "node": "Gerar Descrição SEO + Hashtags + Tags",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gerar Descrição SEO + Hashtags + Tags": {
+      "main": [
+        [
+          {
+            "node": "Consolidar Dados",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Consolidar Dados": {
+      "main": [
+        [
+          {
+            "node": "Salvar no Google Sheets",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Gerar Áudio com Gemini TTS",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Dividir História em Cenas",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Preparar Thumbnails",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gerar Áudio com Gemini TTS": {
+      "main": [
+        [
+          {
+            "node": "Salvar Arquivo de Áudio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Salvar Arquivo de Áudio": {
+      "main": [
+        [
+          {
+            "node": "Gerar Legendas SRT com Groq",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gerar Legendas SRT com Groq": {
+      "main": [
+        [
+          {
+            "node": "Salvar Legendas SRT",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dividir História em Cenas": {
+      "main": [
+        [
+          {
+            "node": "Gerar Imagens com Pollinations.AI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gerar Imagens com Pollinations.AI": {
+      "main": [
+        [
+          {
+            "node": "Salvar Imagens das Cenas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Salvar Imagens das Cenas": {
+      "main": [
+        [
+          {
+            "node": "Preparar Criação de Vídeo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar Thumbnails": {
+      "main": [
+        [
+          {
+            "node": "Loop Thumbnails",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Thumbnails": {
+      "main": [
+        [
+          {
+            "node": "Gerar Thumbnails",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gerar Thumbnails": {
+      "main": [
+        [
+          {
+            "node": "Salvar Thumbnails",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar Criação de Vídeo": {
+      "main": [
+        [
+          {
+            "node": "Criar Vídeo com FFmpeg NVENC",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Criar Vídeo com FFmpeg NVENC": {
+      "main": [
+        [
+          {
+            "node": "Atualizar Status no Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "tags": [],
+  "triggerCount": 1,
+  "updatedAt": "2025-10-24T00:00:00.000Z",
+  "versionId": "1"
+}
